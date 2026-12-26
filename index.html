@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pancing Sejarah - Jelajah Zaman Air Batu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{--ink:#1b2a41;--wood:#c8752e;--wood2:#9a5520;--cream:#fff6e3;--gold:#ffc83d;--green:#2ec27e;--red:#ff4d4d;--sea1:#3ec3ef;--sea2:#0e5c9c;
+--display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd8ff;color:var(--ink);font-family:var(--body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+
+/* ---------- PEMANDANGAN ---------- */
+#scene{position:fixed;inset:0;overflow:hidden}
+#sky{position:absolute;left:0;right:0;top:0;background:linear-gradient(#4fb7f2,#bfe9ff)}
+.sun{position:absolute;right:8%;top:14%;width:70px;height:70px;border-radius:50%;background:#fff3a6;box-shadow:0 0 40px 18px rgba(255,240,150,.7)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.95;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:55%;height:150%;left:15%;bottom:20%}
+.cloud:after{width:40%;height:120%;right:12%;bottom:25%}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+#island{position:absolute;right:-10px;width:min(42vw,300px);transform:translateY(-82%)}
+#sea{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--sea1),#1d8fd0 45%,var(--sea2));overflow:hidden}
+.ray{position:absolute;top:-10%;width:12%;height:120%;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 80%);transform:skewX(-18deg);animation:ray 6s ease-in-out infinite alternate}
+@keyframes ray{to{opacity:.35;transform:skewX(-12deg) translateX(20px)}}
+#waves{position:absolute;left:0;width:200%;height:26px;transform:translateY(-60%);animation:wave 7s linear infinite}
+@keyframes wave{to{transform:translate(-50%,-60%)}}
+#sand{position:absolute;left:0;right:0;bottom:0;width:100%;height:17%}
+.weed{position:absolute;bottom:6%;transform-origin:50% 100%;animation:sway 3.5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bubble{position:absolute;bottom:-20px;border:2px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,255,255,.15);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-75vh);opacity:0}}
+#boat{position:absolute;left:2%;width:min(40vw,230px);transform-origin:50% 80%;animation:rock 3s ease-in-out infinite alternate;z-index:3;pointer-events:none}
+@keyframes rock{from{transform:translateY(-78%) rotate(-2deg)}to{transform:translateY(-72%) rotate(2deg)}}
+#lineSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+
+/* ---------- IKAN ---------- */
+.fish{position:absolute;left:0;top:0;width:var(--fw);display:flex;flex-direction:column;align-items:center;z-index:2;will-change:transform}
+.fish .fb{width:100%;transition:transform .2s}
+.fish .fb svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 0 rgba(10,40,80,.25))}
+.fish.left .fb{transform:scaleX(-1)}
+.fish .tag{margin-top:-6px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:2px 8px;font:800 var(--tf)/1.15 var(--display);text-align:center;max-width:calc(var(--fw) * 1.55);width:max-content}
+.fish:active .tag{background:#fff7c2}
+.fish.shake .fb{animation:fshake .45s}
+@keyframes fshake{20%,60%{transform:translateX(-8px) rotate(-8deg)}40%,80%{transform:translateX(8px) rotate(8deg)}}
+.fish.left.shake .fb{animation:fshakeL .45s}
+@keyframes fshakeL{0%,100%{transform:scaleX(-1)}20%,60%{transform:scaleX(-1) translateX(-8px) rotate(-8deg)}40%,80%{transform:scaleX(-1) translateX(8px) rotate(8deg)}}
+.fish.caught .tag{background:#c9f7dc}
+.fish.enter>*{animation:fin .6s ease}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.fish.bad .tag{background:#ffd6d6}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;top:0;z-index:6;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#hud[hidden]{display:none}
+.bar{width:100%;max-width:900px;display:flex;align-items:center;gap:8px}
+.wbtn{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:var(--wood);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);color:#fff;font-size:20px;display:grid;place-items:center;flex:none}
+.wbtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.pill{background:var(--wood);border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);color:#fff;font:800 15px/1.1 var(--display);padding:4px 10px;text-align:center;white-space:nowrap}
+.pill small{display:block;font-size:11px;opacity:.9}
+.title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:19px;padding:7px 10px}
+.score{background:#ffb02e}
+#qCard{pointer-events:auto;width:min(94vw,560px);background:var(--cream);border:4px solid var(--wood2);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px;transition:transform .3s,opacity .3s}
+#qCard.hide{opacity:0;transform:translateY(-12px)}
+#qCard .qt{flex:1;font:800 clamp(17px,4.3vw,22px)/1.2 var(--display)}
+#qCard .qn{display:block;font:800 12px var(--body);color:var(--wood2);letter-spacing:.06em}
+#speak{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:#2f7fe0;border:3px solid var(--ink);color:#fff;font-size:18px;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--ink)}
+#hint{position:fixed;left:50%;transform:translateX(-50%) scale(.8);z-index:6;opacity:0;transition:.25s;pointer-events:none;background:#fff;border:3px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--ink);padding:4px 14px;font:800 17px var(--display);white-space:nowrap}
+#hint.on{opacity:1;transform:translateX(-50%) scale(1)}
+#hint.bad{background:#ffe1e1}
+
+/* ---------- MAKLUM BALAS ---------- */
+#fb{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);transform:translate(-50%,140%);z-index:7;width:min(94vw,540px);background:var(--cream);border:4px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:12px 14px;display:flex;gap:12px;align-items:center;transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
+#fb.on{transform:translate(-50%,0)}
+#fb .ic{font-size:40px;flex:none}
+#fb h3{margin:0;font:800 22px/1.1 var(--display);color:#1f9d5c}
+#fb p{margin:3px 0 0;font-weight:800;font-size:15px;line-height:1.35}
+#fb .btn{flex:none;font-size:18px;padding:8px 14px}
+
+/* ---------- SKRIN ---------- */
+.scr{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,40,80,.35);overflow:auto}
+.scr.on{display:flex}
+.panel{width:100%;max-width:520px;margin:auto;background:var(--cream);border:5px solid var(--wood2);border-radius:26px;box-shadow:0 7px 0 var(--ink);padding:18px 16px 20px;text-align:center;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+h1,h2{font-family:var(--display);margin:0;line-height:1.05}
+.big{font-size:clamp(40px,11vw,58px);color:#fff;text-shadow:0 3px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink)}
+.big small{display:block;font-size:.4em;color:var(--wood2);text-shadow:none;margin-top:4px}
+.sub{font-weight:800;font-size:16px;line-height:1.4;margin:8px 0}
+.btn{font-family:var(--display);font-weight:800;font-size:24px;padding:10px 26px;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);background:var(--gold);color:var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:#fff}
+.namebox{text-align:left;margin:12px 0}
+.namebox label{display:block;font-weight:800;font-size:16px;margin-bottom:6px}
+#nameIn{width:100%;font:800 24px var(--display);text-align:center;padding:8px 12px;border:4px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--ink);-webkit-user-select:text;user-select:text}
+#nameIn:focus{outline:4px solid var(--gold);outline-offset:2px}
+#nameIn.err{border-color:var(--red);animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#nameErr{color:var(--red);font-weight:800;font-size:14px;margin-top:6px;text-align:center}
+.how{text-align:left;background:#e6f6ff;border:3px dashed var(--ink);border-radius:16px;padding:8px 14px;font-weight:800;font-size:15px;line-height:1.5;margin:0 0 14px}
+.stars{font-size:52px;letter-spacing:4px}
+.stars .off{filter:grayscale(1);opacity:.3}
+.review{text-align:left;max-height:34vh;overflow:auto;margin:10px 0;border:3px solid var(--ink);border-radius:14px;background:#fff}
+.review div{padding:8px 12px;border-bottom:2px dashed #d5dbe5;font-weight:700;font-size:15px;line-height:1.35}
+.review div:last-child{border-bottom:0}
+.review b{color:#1f9d5c}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fx{position:fixed;pointer-events:none;font-size:26px;z-index:9;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media (max-width:480px){.title{font-size:16px}.pill small{font-size:10px}}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="sky">
+    <div class="sun"></div>
+    <div class="cloud" style="top:12%;width:90px;height:26px;animation-duration:70s;animation-delay:-20s"></div>
+    <div class="cloud" style="top:26%;width:120px;height:32px;animation-duration:95s;animation-delay:-60s"></div>
+    <div class="cloud" style="top:6%;width:70px;height:20px;animation-duration:80s;animation-delay:-45s"></div>
+  </div>
+  <svg id="island" viewBox="0 0 300 170" aria-hidden="true">
+    <path d="M10 165 Q60 120 120 128 Q190 100 290 150 L300 170 L0 170Z" fill="#f2d48f"/>
+    <path d="M60 140 Q120 60 200 70 Q260 80 290 150 Q200 120 60 140Z" fill="#3fae5a"/>
+    <path d="M120 120 Q170 50 240 80 Q270 100 280 140 Q210 110 120 120Z" fill="#2f8f47"/>
+    <path d="M215 140 Q205 90 225 40" stroke="#8b5a2b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g fill="#2fa04a"><path d="M225 40 Q190 30 175 55 Q200 40 225 44Z"/><path d="M225 40 Q260 25 278 50 Q250 38 225 44Z"/><path d="M225 40 Q215 10 190 8 Q215 22 223 42Z"/><path d="M225 40 Q240 10 265 12 Q240 22 228 42Z"/></g>
+  </svg>
+  <div id="sea">
+    <div class="ray" style="left:10%"></div><div class="ray" style="left:38%;animation-delay:-2s"></div><div class="ray" style="left:70%;animation-delay:-4s"></div>
+    <svg id="sand" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 18 Q50 6 100 16 T200 14 T300 18 T400 12 L400 60 L0 60Z" fill="#f3d38c"/>
+      <path d="M0 30 Q60 22 120 30 T240 28 T400 26 L400 60 L0 60Z" fill="#e8c06e"/>
+    </svg>
+    <div id="deco"></div>
+  </div>
+  <svg id="waves" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 13 Q25 0 50 13 T100 13 T150 13 T200 13 T250 13 T300 13 T350 13 T400 13 T450 13 T500 13 T550 13 T600 13 T650 13 T700 13 T750 13 T800 13 L800 26 L0 26Z" fill="#3ec3ef"/>
+    <path d="M0 13 Q25 0 50 13 T100 13 T150 13 T200 13 T250 13 T300 13 T350 13 T400 13 T450 13 T500 13 T550 13 T600 13 T650 13 T700 13 T750 13 T800 13" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+  </svg>
+  <div id="fishLayer"></div>
+  <svg id="boat" viewBox="0 0 220 160" aria-hidden="true">
+    <!-- joran -->
+    <path d="M118 92 L214 6" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="214" cy="6" r="3" fill="#333"/>
+    <!-- budak -->
+    <rect x="78" y="78" width="40" height="40" rx="12" fill="#ff7a45" stroke="#1b2a41" stroke-width="4"/>
+    <circle cx="96" cy="62" r="22" fill="#f1c08f" stroke="#1b2a41" stroke-width="4"/>
+    <path d="M70 52 Q96 22 122 52Z" fill="#f4d35e" stroke="#1b2a41" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M62 54 Q96 46 130 54" stroke="#1b2a41" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="104" cy="64" r="3.5" fill="#1b2a41"/><circle cx="90" cy="64" r="3.5" fill="#1b2a41"/>
+    <path d="M90 73 Q98 79 106 73" stroke="#1b2a41" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M110 92 L124 90" stroke="#f1c08f" stroke-width="8" stroke-linecap="round"/>
+    <!-- bot -->
+    <path d="M8 104 L212 104 Q200 150 160 152 L50 152 Q16 148 8 104Z" fill="#e85d3a" stroke="#1b2a41" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M14 118 L206 118" stroke="#fff" stroke-width="7"/>
+    <rect x="20" y="86" width="34" height="20" rx="3" fill="#a0612c" stroke="#1b2a41" stroke-width="4"/>
+  </svg>
+  <svg id="lineSvg" aria-hidden="true">
+    <line id="fline" stroke="#2a2a2a" stroke-width="2"/>
+    <g id="bobber"><circle r="7" fill="#ff4d4d" stroke="#1b2a41" stroke-width="2"/><path d="M-7 0 A7 7 0 0 0 7 0Z" fill="#fff" stroke="#1b2a41" stroke-width="2"/></g>
+    <g id="hook"><path d="M0 -6 L0 10 Q0 20 -8 18 Q-14 16 -12 8" fill="none" stroke="#5a6470" stroke-width="3.5" stroke-linecap="round"/><path d="M-12 8 L-8 11" stroke="#5a6470" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>
+</div>
+
+<div id="hud" hidden>
+  <div class="bar">
+    <button class="wbtn" id="homeBtn" aria-label="Keluar">⬅</button>
+    <div class="pill" id="qNum"><small>Soalan</small>1/16</div>
+    <div class="pill title">Pancing Sejarah · Jelajah Zaman Air Batu</div>
+    <div class="pill score" id="scorePill">⭐ 0</div>
+    <button class="wbtn" id="sndBtn" aria-label="Bunyi">🔊</button>
+  </div>
+  <div id="qCard" class="hide">
+    <div class="qt"><span class="qn" id="qTag">SOALAN 1</span><span id="qText"></span></div>
+    <button id="speak" aria-label="Baca soalan">🔈</button>
+  </div>
+</div>
+<div id="hint"></div>
+<div id="fb">
+  <div class="ic" id="fbIc">🎣</div>
+  <div style="flex:1"><h3 id="fbT"></h3><p id="fbP"></p></div>
+  <button class="btn" id="nextBtn">Seterusnya ▶</button>
+</div>
+
+<section class="scr on" id="startScr">
+  <div class="panel">
+    <h1 class="big">Pancing Sejarah<small>Sejarah Tingkatan 1 · Bab 2: Jelajah Zaman Air Batu</small></h1>
+    <div class="namebox">
+      <label for="nameIn">✏️ Tulis nama pemain:</label>
+      <input id="nameIn" maxlength="15" placeholder="Nama kamu" autocomplete="off">
+      <div id="nameErr" hidden>Sila tulis nama kamu dahulu.</div>
+    </div>
+    <div class="how">
+      📖 Baca soalan di atas. Tekan 🔈 untuk dengar soalan.<br>
+      🐟 Ketik ikan yang membawa <b>jawapan betul</b> untuk memancingnya.<br>
+      ⭐ Betul pada cubaan pertama = dapat bintang!
+    </div>
+    <button class="btn" id="goBtn" style="font-size:28px;padding:12px 40px">Mula Memancing 🎣</button>
+  </div>
+</section>
+
+<section class="scr" id="endScr">
+  <div class="panel">
+    <h2 id="endTitle" style="font-size:40px"></h2>
+    <div class="stars" id="endStars"></div>
+    <p class="sub" id="endText"></p>
+    <div class="review" id="review"></div>
+    <div class="row">
+      <button class="btn ghost" id="homeBtn2">🏠 Menu</button>
+      <button class="btn" id="againBtn">Main lagi ↻</button>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ============ SOALAN SEJARAH TINGKATAN 1 BAB 2 ============
+   a = jawapan betul, w = jawapan salah, ex = penerangan */
+const QUESTIONS = [
+  { q: "Antara berikut, yang manakah faktor kewujudan Zaman Air Batu?", a: "Perubahan orbit bumi", w: ["Pembinaan bandar moden", "Pertambahan kegiatan perdagangan", "Penggunaan alat logam"], ex: "Perubahan orbit bumi merupakan faktor kewujudan Zaman Air Batu." },
+  { q: "Apakah keadaan suhu bumi semasa Zaman Air Batu?", a: "Sangat rendah", w: ["Sangat panas", "Sentiasa sederhana", "Tidak mengalami perubahan"], ex: "Suhu bumi semasa Zaman Air Batu sangat rendah." },
+  { q: "Bagaimanakah keadaan daratan semasa Zaman Air Batu?", a: "Sebahagian besar dilitupi air batu tebal dan glasier", w: ["Diliputi hutan hujan sahaja", "Dipenuhi kawasan pertanian", "Semua daratan berada di bawah laut"], ex: "Sebahagian besar daratan dilitupi air batu tebal dan glasier." },
+  { q: "Zaman Air Batu terbahagi kepada empat tahap. Tahap yang paling awal ialah", a: "Miosen", w: ["Holosen", "Pleistosen", "Pliosen"], ex: "Miosen ialah tahap paling awal antara empat tahap Zaman Air Batu." },
+  { q: "Zaman Miosen berlaku sekitar", a: "23 juta hingga 5.3 juta tahun dahulu", w: ["5.3 juta hingga 2.5 juta tahun dahulu", "2.5 juta hingga 10 000 tahun dahulu", "10 000 tahun dahulu hingga kini"], ex: "Zaman Miosen berlaku sekitar 23 juta hingga 5.3 juta tahun dahulu." },
+  { q: "Apakah ciri Zaman Pliosen?", a: "Iklim semakin sejuk dan kering", w: ["Manusia hidup menetap dan bercucuk tanam", "Penggunaan alat logam dan roda", "Pembentukan tasik baharu akibat glasier"], ex: "Zaman Pliosen dicirikan oleh iklim yang semakin sejuk dan kering." },
+  { q: "Antara berikut, yang manakah dikaitkan dengan Zaman Pleistosen?", a: "Penggunaan api dan pembuatan alatan batu", w: ["Penciptaan tulisan kuneiform", "Pembentukan Jambatan Daratan Panama", "Hidup menetap dan menternak haiwan"], ex: "Zaman Pleistosen dikaitkan dengan penggunaan api dan pembuatan alatan batu." },
+  { q: "Apakah kegiatan yang dikaitkan dengan Zaman Holosen?", a: "Bercucuk tanam dan menternak haiwan", w: ["Penggunaan api untuk kali pertama", "Penghijrahan manusia dari Afrika", "Pembentukan Jambatan Daratan Panama"], ex: "Zaman Holosen dikaitkan dengan kegiatan bercucuk tanam dan menternak haiwan." },
+  { q: "Pergerakan glasier mengubah landskap bumi dengan cara", a: "Membentuk rabung melalui hakisan batuan dasar", w: ["Meningkatkan suhu bumi secara berterusan", "Menghapuskan semua tasik", "Menurunkan paras karbon dioksida"], ex: "Pergerakan glasier boleh membentuk rabung melalui hakisan batuan dasar." },
+  { q: "Tasik Tujuh Rila di Bulgaria dan Great Lakes terbentuk berkaitan dengan", a: "Pencairan glasier", w: ["Pergerakan manusia", "Pembentukan alat logam", "Perubahan orbit bumi sahaja"], ex: "Tasik Tujuh Rila dan Great Lakes terbentuk berkaitan dengan pencairan glasier." },
+  { q: "Pada Zaman Air Batu Akhir, iklim bumi berubah daripada", a: "Sangat sejuk kepada sederhana sejuk", w: ["Sederhana panas kepada sangat panas", "Lembap kepada kering sepenuhnya", "Sejuk kepada panas tanpa berulang"], ex: "Iklim berubah daripada sangat sejuk kepada sederhana sejuk." },
+  { q: "Sekitar 20 000 tahun dahulu, paras air laut adalah", a: "120 meter lebih rendah daripada sekarang", w: ["120 meter lebih tinggi daripada sekarang", "Sama seperti paras sekarang", "Lima meter lebih rendah daripada sekarang"], ex: "Sekitar 20 000 tahun dahulu, paras air laut lebih rendah 120 meter." },
+  { q: "Apakah perubahan alam sekitar yang berlaku pada Zaman Air Batu Akhir?", a: "Hutan hujan tropika semakin meluas dan savana berkurangan", w: ["Padang rumput savana semakin meluas dan hutan hujan berkurangan", "Semua tumbuh-tumbuhan mengalami kepupusan", "Tiada perubahan pada tumbuh-tumbuhan"], ex: "Hutan hujan tropika semakin meluas manakala savana berkurangan." },
+  { q: "Antara haiwan berikut, yang manakah mengalami kepupusan akibat perubahan cuaca dan iklim?", a: "Mamot", w: ["Bison", "Kuda", "Badak"], ex: "Mamot mengalami kepupusan akibat perubahan cuaca dan iklim." },
+  { q: "Penurunan paras air laut pada Zaman Air Batu Akhir menyebabkan", a: "Pembentukan jambatan daratan", w: ["Pembentukan semua pulau moden", "Kemusnahan glasier", "Peningkatan paras air laut"], ex: "Penurunan paras air laut menyebabkan pembentukan jambatan daratan." },
+  { q: "Pentas Sunda menghubungkan Tanah Besar Asia Tenggara dengan", a: "Sumatera, Borneo dan Pulau Jawa", w: ["Jepun, Korea dan Taiwan", "Australia dan New Zealand", "India dan Sri Lanka"], ex: "Pentas Sunda menghubungkan Tanah Besar Asia Tenggara dengan Sumatera, Borneo dan Pulau Jawa." },
+  { q: "Dalam sejarah migrasi manusia, apakah maksud penghijrahan secara gelombang tunggal?", a: "Pergerakan satu kumpulan besar secara serentak dalam satu fasa", w: ["Pergerakan beberapa kumpulan kecil secara berperingkat", "Pergerakan manusia melalui laut sahaja", "Penghijrahan haiwan tanpa manusia"], ex: "Penghijrahan gelombang tunggal ialah pergerakan satu kumpulan besar secara serentak dalam satu fasa." },
+  { q: "Apakah yang berlaku apabila air batu mencair dan paras air laut meningkat?", a: "Kawasan tanah rendah ditenggelami air lalu terbentuk pulau dan selat", w: ["Semua jambatan daratan menjadi lebih luas", "Paras air laut terus menurun", "Semua tasik semula jadi mengering"], ex: "Apabila air batu mencair, tanah rendah ditenggelami air lalu pulau dan selat terbentuk." },
+  { q: "Antara berikut, yang manakah contoh pulau atau selat yang terbentuk akibat peningkatan paras air laut?", a: "Pulau Borneo dan Selat Melaka", w: ["Tasik Bera dan Great Lakes", "Jambatan Beringia dan Panama", "Tasik Tujuh Rila dan Pentas Sunda"], ex: "Pulau Borneo dan Selat Melaka merupakan contoh yang terbentuk akibat peningkatan paras air laut." },
+  { q: "Apakah kesan perubahan Zaman Air Batu Akhir terhadap manusia dan alam sekitar?", a: "Perubahan pulau dan daratan mendorong manusia menyesuaikan kehidupan serta menggunakan pengangkutan air", w: ["Manusia tidak perlu menyesuaikan kehidupan dengan persekitaran", "Semua mamalia terus hidup tanpa perubahan", "Hutan hujan tropika semakin berkurangan di semua kawasan"], ex: "Perubahan pulau dan daratan mendorong manusia menyesuaikan kehidupan serta menggunakan pengangkutan air." }
+];
+const TOTAL = QUESTIONS.length;
+
+/* ============ BUNYI & SUARA ============ */
+let AC = null, muted = store.get('pancingMute', false);
+function tone(f, d = .12, type = 'sine', when = 0, vol = .16, slide = 0) {
+  if (muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone(520, .06, 'triangle', 0, .1),
+  cast: () => tone(900, .25, 'sine', 0, .08, -600),
+  splash: () => { tone(300, .15, 'triangle', 0, .1, -150); tone(180, .2, 'sine', .05, .08); },
+  ok: () => { tone(660, .1); tone(880, .1, 'sine', .08); tone(1320, .2, 'sine', .16); },
+  no: () => { tone(300, .25, 'square', 0, .07, -150); tone(200, .3, 'square', .14, .07, -100); },
+  reel: () => { for (let i = 0; i < 6; i++) tone(700 + i * 60, .04, 'square', i * .08, .04); },
+  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .22, 'triangle', i * .12))
+};
+function syncSnd() { $('sndBtn').textContent = muted ? '🔇' : '🔊'; }
+$('sndBtn').onclick = () => { muted = !muted; store.set('pancingMute', muted); syncSnd(); if (muted) stopSpeak(); sfx.tap(); };
+syncSnd();
+function stopSpeak() { try { speechSynthesis.cancel(); } catch (e) {} }
+function speak(text) {
+  // Suara perempuan / bacaan automatik dimatikan.
+  stopSpeak();
+}
+
+/* ============ LUKISAN IKAN ============ */
+const FISH_COL = [['#ff6b5e', '#d6453a'], ['#7ed957', '#4fae35'], ['#7aa7ff', '#4a77d6'], ['#c27cff', '#9550d6'], ['#ffb347', '#e08a1e'], ['#ffd93d', '#e0b400'], ['#4fd1c5', '#27a69a']];
+function fishSVG([c1, c2]) {
+  return `<svg viewBox="0 0 140 90"><path d="M104 45 L138 18 Q130 45 138 72Z" fill="${c2}" stroke="#1b2a41" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 16 Q72 2 92 14" fill="${c2}" stroke="#1b2a41" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="62" cy="46" rx="50" ry="32" fill="${c1}" stroke="#1b2a41" stroke-width="4"/>
+  <path d="M70 18 Q60 46 70 74" stroke="${c2}" stroke-width="6" fill="none" opacity=".7"/><path d="M86 22 Q78 46 86 70" stroke="${c2}" stroke-width="5" fill="none" opacity=".6"/>
+  <path d="M60 52 Q66 66 78 60" fill="${c2}" stroke="#1b2a41" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="38" r="11" fill="#fff" stroke="#1b2a41" stroke-width="3"/><circle cx="29" cy="38" r="5.5" fill="#1b2a41"/><circle cx="27" cy="35.5" r="2" fill="#fff"/>
+  <path d="M14 54 Q20 60 27 56" stroke="#1b2a41" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="44" cy="52" rx="5" ry="3" fill="#ff9aa2" opacity=".7"/></svg>`;
+}
+
+/* ============ HIASAN DASAR LAUT ============ */
+(function deco() {
+  const d = $('deco'); let h = '';
+  const weed = (x, hgt, col, delay) => `<svg class="weed" style="left:${x}%;width:${hgt * .3}px;animation-delay:${delay}s" viewBox="0 0 30 100" height="${hgt}"><path d="M15 100 Q0 75 15 55 Q30 35 15 15 Q8 5 15 0" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+  const coral = (x, s, col) => `<svg style="position:absolute;bottom:4%;left:${x}%;width:${s}px" viewBox="0 0 60 60"><path d="M30 60 L30 30 M30 40 L16 24 M16 24 L12 10 M16 24 L24 12 M30 34 L44 18 M44 18 L40 6 M44 18 L54 10" stroke="${col}" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`;
+  const rock = (x, s, col) => `<svg style="position:absolute;bottom:3%;left:${x}%;width:${s}px" viewBox="0 0 60 30"><path d="M2 30 Q6 8 24 6 Q46 2 58 30Z" fill="${col}" stroke="#1b2a41" stroke-width="3" opacity=".9"/></svg>`;
+  h += weed(2, 110, '#2f9e44', 0) + weed(6, 80, '#47b85c', -1) + weed(91, 120, '#2f9e44', -2) + weed(95, 90, '#47b85c', -.5) + weed(48, 70, '#3aa64f', -1.5);
+  h += coral(10, 70, '#ff6b8a') + coral(80, 64, '#ff9f43') + coral(30, 46, '#c56cf0') + coral(66, 50, '#ff6b8a');
+  h += rock(20, 60, '#6b7c93') + rock(56, 80, '#7d8ea5') + rock(86, 50, '#5d6e85');
+  for (let i = 0; i < 12; i++) { const s = rnd(6, 16); h += `<span class="bubble" style="left:${rnd(2, 98)}%;width:${s}px;height:${s}px;animation-duration:${rnd(6, 12)}s;animation-delay:${-rnd(0, 12)}s"></span>`; }
+  d.innerHTML = h;
+})();
+
+/* ============ SUSUN ATUR ============ */
+let W = 0, H = 0, WATER = 0, FW = 110;
+function layout() {
+  W = innerWidth; H = innerHeight;
+  const portrait = W < H;
+  WATER = Math.round(H * (portrait ? .36 : .33));
+  $('sky').style.height = WATER + 'px';
+  $('sea').style.top = WATER + 'px';
+  $('waves').style.top = WATER + 'px';
+  $('island').style.top = WATER + 'px';
+  $('boat').style.top = (WATER + 10) + 'px';
+  FW = Math.round(clamp(Math.min(W * .25, H * .16), 78, 140));
+  document.documentElement.style.setProperty('--fw', FW + 'px');
+  document.documentElement.style.setProperty('--tf', clamp(FW * .15, 13, 18) + 'px');
+  fishes.forEach(f => { f.lane = laneY(f.li, fishes.length); fishBounds(f); });
+}
+function laneY(i, n) {
+  const top = WATER + (H - WATER) * .12, bot = H - (H - WATER) * .3 - FW * .6;
+  if (n === 1) return (top + bot) / 2;
+  return top + (bot - top) * (i / (n - 1));
+}
+
+/* ============ PANCING (tali & mata kail) ============ */
+const hook = { x: 0, y: 0, tx: null, ty: null };
+function rodTip() {
+  const r = $('boat').getBoundingClientRect();
+  return [r.left + r.width * (214 / 220), r.top + r.height * (6 / 160)];
+}
+function drawLine() {
+  const [tx, ty] = rodTip();
+  const L = $('fline');
+  L.setAttribute('x1', tx); L.setAttribute('y1', ty); L.setAttribute('x2', hook.x); L.setAttribute('y2', hook.y - 6);
+  $('hook').setAttribute('transform', `translate(${hook.x},${hook.y})`);
+  // pelampung di permukaan air
+  let bx, by;
+  if (hook.y > WATER) { const t = (WATER - ty) / (hook.y - ty); bx = tx + (hook.x - tx) * t; by = WATER - 2; }
+  else { bx = hook.x; by = hook.y - 14; }
+  $('bobber').setAttribute('transform', `translate(${bx},${by + Math.sin(performance.now() / 300) * 2})`);
+}
+
+/* ============ KEADAAN PERMAINAN ============ */
+let fishes = [], qs = [], qi = 0, score = 0, tries = 0, missed = [], playerName = store.get('pancingNama', '');
+let mode = 'idle'; // idle | play | cast | reel | escape | done
+let tween = null;
+$('nameIn').value = playerName;
+
+function makeFish(text, ok, i, n) {
+  const el = document.createElement('button');
+  el.className = 'fish';
+  el.innerHTML = `<div class="fb">${fishSVG(FISH_COL[(qi * 3 + i) % FISH_COL.length])}</div><div class="tag">${esc(text)}</div>`;
+  const dir = Math.random() < .5 ? 1 : -1;
+  const f = { el, ok, text, li: i, lane: laneY(i, n), x: 0, vx: dir * rnd(38, 58), ph: rnd(0, 6), y: 0, state: 'swim', w: FW, minX: 6, maxX: W - FW - 6 };
+  el.onclick = () => tapFish(f);
+  el.classList.add('enter');
+  $('fishLayer').appendChild(el);
+  fishBounds(f);
+  return f;
+}
+// had kiri/kanan supaya label jawapan tidak terkeluar dari skrin
+function fishBounds(f) {
+  const tw = f.el.querySelector('.tag').offsetWidth, over = Math.max(0, (tw - FW) / 2);
+  f.w = FW; f.minX = over + 6; f.maxX = Math.max(f.minX, W - FW - over - 6);
+}
+function clearFish() { fishes.forEach(f => f.el.remove()); fishes = []; }
+
+function nextQuestion() {
+  $('fb').classList.remove('on');
+  if (qi >= qs.length) return finish();
+  const Q = qs[qi]; tries = 0;
+  $('qNum').innerHTML = `<small>Soalan</small>${qi + 1}/${TOTAL}`;
+  $('qTag').textContent = `SOALAN ${qi + 1}`;
+  $('qText').textContent = Q.q;
+  $('qCard').classList.remove('hide');
+  clearFish();
+  const opts = shuffle([{ t: Q.a, ok: true }, ...Q.w.map(t => ({ t, ok: false }))]);
+  fishes = opts.map((o, i) => makeFish(o.t, o.ok, i, opts.length));
+  // mula di dalam skrin, tersebar ke kiri, tengah dan kanan
+  const slots = shuffle(opts.map((_, i) => i));
+  fishes.forEach((f, i) => { const r = (slots[i] + .5) / opts.length; f.x = clamp(f.minX + (f.maxX - f.minX) * r + rnd(-20, 20), f.minX, f.maxX); f.y = f.lane; });
+  mode = 'play';
+  // Suara bacaan soalan dimatikan; bunyi permainan dikekalkan.
+}
+
+function hint(text, bad) {
+  const h = $('hint'); h.textContent = text; h.className = 'on' + (bad ? ' bad' : '');
+  h.style.top = (WATER + 14) + 'px';
+  clearTimeout(hint.t); hint.t = setTimeout(() => h.className = '', 1600);
+}
+
+function tapFish(f) {
+  if (mode !== 'play' || f.state !== 'swim') return;
+  mode = 'cast'; f.state = 'hooked';
+  sfx.cast();
+  const cx = () => f.x + f.w * (f.vx < 0 ? .22 : .78), cy = () => f.y + f.w * .28;
+  tween = { from: [hook.x, hook.y], to: () => [cx(), cy()], t: 0, dur: .55, done: () => { sfx.splash(); f.ok ? caught(f) : escape(f); } };
+}
+
+function caught(f) {
+  f.el.classList.add('caught');
+  tries++;
+  const first = tries === 1;
+  if (first) score++; else missed.push(qs[qi]);
+  $('scorePill').textContent = '⭐ ' + score;
+  sfx.ok(); sfx.reel();
+  fishes.forEach(o => { if (o !== f) o.state = 'flee'; });
+  mode = 'reel';
+  const [tx, ty] = rodTip();
+  f.state = 'reel';
+  tween = { from: [hook.x, hook.y], to: () => [tx + 4, ty + 60], t: 0, dur: 1, follow: f, done: () => {
+    burst(hook.x, hook.y, first ? ['⭐', '✨', '🎉'] : ['✨', '💧']);
+    f.el.style.transition = 'opacity .3s,transform .3s'; f.el.style.opacity = 0;
+    showFeedback(first);
+  } };
+}
+function escape(f) {
+  tries++;
+  f.el.classList.add('bad', 'shake');
+  sfx.no(); hint('Bukan itu! Cuba lagi 🙂', true);
+  mode = 'escape';
+  setTimeout(() => {
+    f.el.classList.remove('shake');
+    f.state = 'flee'; f.vx = (f.x + f.w / 2 < W / 2 ? -1 : 1) * 260;
+    tween = { from: [hook.x, hook.y], to: () => idleHook(), t: 0, dur: .5, done: () => { mode = 'play'; } };
+  }, 480);
+}
+function showFeedback(first) {
+  const Q = qs[qi];
+  $('fbIc').textContent = first ? '🎣' : '🐟';
+  $('fbT').textContent = first ? 'Betul! Kamu dapat bintang ⭐' : 'Betul, akhirnya!';
+  $('fbT').style.color = first ? '#1f9d5c' : '#c8752e';
+  $('fbP').textContent = Q.ex;
+  $('nextBtn').textContent = qi + 1 < qs.length ? 'Seterusnya ▶' : 'Keputusan ▶';
+  $('fb').classList.add('on');
+  $('qCard').classList.add('hide');
+  mode = 'done';
+}
+$('nextBtn').onclick = () => {
+  sfx.tap(); stopSpeak(); qi++;
+  tween = { from: [hook.x, hook.y], to: () => idleHook(), t: 0, dur: .4, done: () => {} };
+  nextQuestion();
+};
+
+function finish() {
+  mode = 'idle'; clearFish(); stopSpeak();
+  $('hud').hidden = true; $('fb').classList.remove('on');
+  const st = score >= TOTAL - 2 ? 3 : score >= Math.ceil(TOTAL * .65) ? 2 : score >= Math.ceil(TOTAL * .35) ? 1 : 0;
+  $('endTitle').textContent = st >= 2 ? '🏆 Hebat!' : st === 1 ? '👍 Bagus!' : '💪 Cuba lagi!';
+  $('endStars').innerHTML = '⭐'.repeat(st) + '<span class="off">⭐</span>'.repeat(3 - st);
+  $('endText').innerHTML = `Syabas ${esc(playerName)}! Kamu memancing <b>${score}/${TOTAL}</b> jawapan betul pada cubaan pertama.`;
+  $('review').innerHTML = missed.length
+    ? '<div>📘 <u>Ulang kaji</u>:</div>' + missed.map(q => `<div>${esc(q.q)}<br>➡ <b>${esc(q.a)}</b></div>`).join('')
+    : '<div>🌟 Semua betul pada cubaan pertama! Kamu memang hebat!</div>';
+  $('endScr').classList.add('on'); sfx.win();
+}
+
+function idleHook() {
+  const [tx] = rodTip();
+  return [tx + 6, WATER + 46 + Math.sin(performance.now() / 500) * 5];
+}
+
+/* ============ GELUNG ANIMASI ============ */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+  for (const f of fishes) {
+    if (f.state === 'swim') {
+      f.x += f.vx * dt;
+      if (f.vx > 0 && f.x > f.maxX) { f.x = f.maxX; f.vx = -Math.abs(f.vx); }
+      if (f.vx < 0 && f.x < f.minX) { f.x = f.minX; f.vx = Math.abs(f.vx); }
+      f.y = f.lane + Math.sin(t * 2 + f.ph) * 6;
+    } else if (f.state === 'flee') {
+      f.x += (f.vx || 200) * dt * (Math.abs(f.vx) < 200 ? 4 : 1);
+      if (f.x < -W || f.x > W * 2) { f.el.remove(); f.state = 'gone'; }
+    } else if (f.state === 'reel') {
+      f.x = hook.x - f.w * (f.vx < 0 ? .22 : .78); f.y = hook.y - f.w * .28;
+    }
+    if (f.state !== 'gone') {
+      f.el.classList.toggle('left', f.vx < 0);
+      f.el.style.transform = `translate(${f.x}px,${f.y}px)` + (f.state === 'reel' ? ` rotate(${f.vx < 0 ? 70 : -70}deg)` : '');
+    }
+  }
+  fishes = fishes.filter(f => f.state !== 'gone' || f.ok);
+  if (tween) {
+    tween.t += dt / tween.dur;
+    const k = Math.min(1, tween.t), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const [x2, y2] = tween.to();
+    hook.x = tween.from[0] + (x2 - tween.from[0]) * e; hook.y = tween.from[1] + (y2 - tween.from[1]) * e;
+    if (k >= 1) { const d = tween.done; tween = null; d(); }
+  } else if (mode === 'play' || mode === 'idle' || mode === 'done') {
+    const [ix, iy] = idleHook(); hook.x += (ix - hook.x) * .1; hook.y += (iy - hook.y) * .1;
+  }
+  drawLine();
+  requestAnimationFrame(loop);
+}
+
+/* ============ KESAN ============ */
+function burst(x, y, set) {
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.className = 'fx'; s.textContent = set[i % set.length];
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    const a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 80;
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px');
+    s.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+/* ============ SKRIN ============ */
+function startGame() {
+  qs = shuffle(QUESTIONS); qi = 0; score = 0; missed = [];
+  $('scorePill').textContent = '⭐ 0';
+  ['startScr', 'endScr'].forEach(id => $(id).classList.remove('on'));
+  $('hud').hidden = false; sfx.win();
+  nextQuestion();
+}
+$('goBtn').onclick = () => {
+  const v = $('nameIn').value.trim().replace(/\s+/g, ' ');
+  if (!v) { sfx.no(); const n = $('nameIn'); n.classList.remove('err'); void n.offsetWidth; n.classList.add('err'); $('nameErr').hidden = false; n.focus(); return; }
+  playerName = v; store.set('pancingNama', v); $('nameIn').blur(); startGame();
+};
+$('nameIn').addEventListener('input', () => { $('nameErr').hidden = true; $('nameIn').classList.remove('err'); });
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('goBtn').click(); });
+$('againBtn').onclick = startGame;
+function toMenu() {
+  sfx.tap(); stopSpeak(); mode = 'idle'; clearFish(); tween = null;
+  $('hud').hidden = true; $('fb').classList.remove('on'); $('qCard').classList.add('hide');
+  $('endScr').classList.remove('on'); $('startScr').classList.add('on');
+}
+$('homeBtn').onclick = toMenu; $('homeBtn2').onclick = toMenu;
+$('speak').style.display = 'none'; // Butang suara bacaan disembunyikan.
+if ('speechSynthesis' in window) { try { speechSynthesis.onvoiceschanged = () => {}; speechSynthesis.getVoices(); } catch (e) {} }
+
+addEventListener('resize', layout);
+layout();
+[hook.x, hook.y] = idleHook();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
